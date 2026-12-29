@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutureVerse — AI Digital Twin Framework</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #050b14;
+    --bg2: #0a1628;
+    --bg3: #0f1f38;
+    --card: #111d2e;
+    --card2: #162238;
+    --border: rgba(99,179,237,0.12);
+    --border2: rgba(99,179,237,0.22);
+    --accent: #4f9eff;
+    --accent2: #7b5ea7;
+    --accent3: #00d4aa;
+    --accent4: #ff6b6b;
+    --accent5: #ffd166;
+    --text: #e8f4ff;
+    --text2: #8bafc9;
+    --text3: #4a7090;
+    --glow: rgba(79,158,255,0.15);
+    --glow2: rgba(0,212,170,0.1);
+    --font: 'Inter', sans-serif;
+    --fontd: 'Space Grotesk', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAVBAR ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+    background: rgba(5,11,20,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--fontd); font-size: 1.2rem; font-weight: 700;
+    color: var(--text);
+  }
+  .nav-logo {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #4f9eff, #7b5ea7);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 0; }
+  .nav-links a {
+    padding: 0 14px; height: 60px; display: flex; align-items: center;
+    color: var(--text2); font-size: 0.85rem; text-decoration: none;
+    cursor: pointer; transition: color 0.2s; border-bottom: 2px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .badge-live {
+    background: rgba(0,212,170,0.15); color: var(--accent3);
+    border: 1px solid rgba(0,212,170,0.3); border-radius: 20px;
+    padding: 3px 10px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;
+  }
+  .btn-sm {
+    background: linear-gradient(135deg, #4f9eff22, #7b5ea722);
+    border: 1px solid var(--border2); border-radius: 8px;
+    padding: 6px 14px; color: var(--accent); font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-sm:hover { background: linear-gradient(135deg, #4f9eff33, #7b5ea733); }
+
+  /* ─── MAIN LAYOUT ─── */
+  .app { padding-top: 60px; display: flex; height: 100vh; }
+  .sidebar {
+    width: 240px; min-width: 240px; height: calc(100vh - 60px);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 1.5rem 0;
+    position: sticky; top: 60px;
+  }
+  .sidebar-section { margin-bottom: 0.5rem; }
+  .sidebar-label {
+    padding: 6px 1.25rem; font-size: 0.65rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1.5px; color: var(--text3);
+  }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 1.25rem; cursor: pointer;
+    color: var(--text2); font-size: 0.85rem;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar-item:hover { color: var(--text); background: rgba(79,158,255,0.06); }
+  .sidebar-item.active {
+    color: var(--accent); background: rgba(79,158,255,0.1);
+    border-left-color: var(--accent);
+  }
+  .sidebar-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-badge {
+    margin-left: auto; background: rgba(79,158,255,0.2);
+    color: var(--accent); border-radius: 10px; padding: 2px 7px;
+    font-size: 0.65rem; font-weight: 600;
+  }
+
+  .main { flex: 1; overflow-y: auto; }
+  .page { display: none; padding: 2rem; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── TYPOGRAPHY ─── */
+  h1 { font-family: var(--fontd); font-size: 1.8rem; font-weight: 700; color: var(--text); }
+  h2 { font-family: var(--fontd); font-size: 1.25rem; font-weight: 600; color: var(--text); }
+  h3 { font-size: 1rem; font-weight: 600; color: var(--text); }
+  .subtitle { color: var(--text2); font-size: 0.9rem; margin-top: 6px; }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  /* ─── STAT CARDS ─── */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 60px; height: 60px; border-radius: 0 12px 0 100%;
+    opacity: 0.08;
+  }
+  .stat-card.blue::after { background: var(--accent); }
+  .stat-card.green::after { background: var(--accent3); }
+  .stat-card.purple::after { background: var(--accent2); }
+  .stat-card.red::after { background: var(--accent4); }
+  .stat-card.yellow::after { background: var(--accent5); }
+  .stat-label { font-size: 0.75rem; color: var(--text2); margin-bottom: 8px; font-weight: 500; letter-spacing: 0.3px; }
+  .stat-value { font-family: var(--fontd); font-size: 2rem; font-weight: 700; color: var(--text); }
+  .stat-change { font-size: 0.75rem; margin-top: 6px; }
+  .stat-change.up { color: var(--accent3); }
+  .stat-change.down { color: var(--accent4); }
+
+  /* ─── GRID / CARDS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .card-title {
+    font-size: 0.9rem; font-weight: 600; color: var(--text);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0;
+  }
+  .card-title .dot.green { background: var(--accent3); }
+  .card-title .dot.purple { background: var(--accent2); }
+  .card-title .dot.yellow { background: var(--accent5); }
+
+  /* ─── PROGRESS BARS ─── */
+  .progress-item { margin-bottom: 1rem; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.82rem; }
+  .progress-label { color: var(--text2); }
+  .progress-val { color: var(--text); font-weight: 600; }
+  .progress-track { height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .pf-blue { background: linear-gradient(90deg, #4f9eff, #7b5ea7); }
+  .pf-green { background: linear-gradient(90deg, #00d4aa, #4f9eff); }
+  .pf-yellow { background: linear-gradient(90deg, #ffd166, #ff9f43); }
+  .pf-red { background: linear-gradient(90deg, #ff6b6b, #ee5a24); }
+  .pf-purple { background: linear-gradient(90deg, #7b5ea7, #a855f7); }
+
+  /* ─── RADAR / SKILL CHART ─── */
+  .radar-wrap { display: flex; justify-content: center; padding: 0.5rem 0; }
+
+  /* ─── TIMELINE ─── */
+  .timeline { position: relative; padding-left: 1.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 6px; top: 0; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .tl-item { position: relative; padding-bottom: 1.25rem; }
+  .tl-dot {
+    position: absolute; left: -1.55rem; top: 3px;
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--bg2);
+  }
+  .tl-dot.done { background: var(--accent3); }
+  .tl-dot.active { background: var(--accent); box-shadow: 0 0 0 3px rgba(79,158,255,0.3); }
+  .tl-dot.pending { background: var(--text3); }
+  .tl-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .tl-sub { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+  .tl-date { font-size: 0.7rem; color: var(--text3); margin-top: 3px; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 8px; font-size: 0.85rem;
+    font-weight: 500; cursor: pointer; transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #4f9eff, #7b5ea7);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--border2);
+  }
+  .btn-outline:hover { background: rgba(79,158,255,0.1); }
+  .btn-danger { background: rgba(255,107,107,0.15); color: var(--accent4); border: 1px solid rgba(255,107,107,0.3); }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-group { margin-bottom: 1.25rem; }
+  .form-label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .form-control {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; color: var(--text);
+    font-family: var(--font); font-size: 0.9rem; transition: border-color 0.2s;
+  }
+  .form-control:focus { outline: none; border-color: var(--accent); }
+  select.form-control { appearance: none; cursor: pointer; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ─── TAGS/CHIPS ─── */
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500;
+    margin: 2px;
+  }
+  .chip-blue { background: rgba(79,158,255,0.12); color: #7bbeff; border: 1px solid rgba(79,158,255,0.2); }
+  .chip-green { background: rgba(0,212,170,0.1); color: #4de8c8; border: 1px solid rgba(0,212,170,0.2); }
+  .chip-yellow { background: rgba(255,209,102,0.1); color: #ffe38a; border: 1px solid rgba(255,209,102,0.2); }
+  .chip-red { background: rgba(255,107,107,0.1); color: #ff9191; border: 1px solid rgba(255,107,107,0.2); }
+  .chip-purple { background: rgba(123,94,167,0.15); color: #c09dff; border: 1px solid rgba(123,94,167,0.25); }
+  .chip-remove { cursor: pointer; opacity: 0.6; }
+  .chip-remove:hover { opacity: 1; }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 10px 12px; color: var(--text3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text2); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(79,158,255,0.04); }
+
+  /* ─── AI BUBBLE ─── */
+  .ai-response {
+    background: var(--card2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 10px;
+    padding: 1rem 1.25rem; margin-top: 1rem;
+  }
+  .ai-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ai-avatar {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #4f9eff, #7b5ea7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+  .ai-name { font-size: 0.75rem; font-weight: 600; color: var(--accent); }
+  .ai-text { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+  .ai-typing { display: flex; gap: 4px; margin-top: 8px; }
+  .ai-typing span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent); animation: bounce 1.2s infinite;
+  }
+  .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+  /* ─── CAREER CARD ─── */
+  .career-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .career-card:hover { border-color: var(--border2); background: var(--card2); }
+  .career-icon {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .career-match {
+    margin-left: auto; text-align: right;
+    font-family: var(--fontd); font-size: 1.3rem; font-weight: 700;
+  }
+  .match-high { color: var(--accent3); }
+  .match-mid { color: var(--accent5); }
+  .match-low { color: var(--accent4); }
+
+  /* ─── SKILL GAP ITEM ─── */
+  .gap-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .gap-item:last-child { border-bottom: none; }
+  .gap-info { flex: 1; }
+  .gap-name { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+  .gap-detail { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+  .gap-bar-wrap { width: 120px; }
+  .gap-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .gap-fill { height: 100%; border-radius: 2px; }
+
+  /* ─── COURSE CARD ─── */
+  .course-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; transition: all 0.2s; cursor: pointer;
+  }
+  .course-card:hover { transform: translateY(-3px); border-color: var(--border2); }
+  .course-thumb {
+    height: 100px; display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+  }
+  .course-body { padding: 1rem; }
+  .course-title { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .course-meta { font-size: 0.75rem; color: var(--text2); margin-bottom: 8px; }
+  .course-provider { font-size: 0.7rem; color: var(--text3); }
+
+  /* ─── TWIN PROFILE ─── */
+  .twin-header {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    display: flex; gap: 2rem; align-items: center;
+    margin-bottom: 1.5rem;
+    background-image: radial-gradient(ellipse at 80% 50%, rgba(79,158,255,0.06) 0%, transparent 60%);
+  }
+  .twin-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, #4f9eff33, #7b5ea733);
+    border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; flex-shrink: 0;
+  }
+  .twin-meta { flex: 1; }
+  .twin-name { font-family: var(--fontd); font-size: 1.4rem; font-weight: 700; }
+  .twin-sub { color: var(--text2); font-size: 0.9rem; margin-top: 4px; }
+  .twin-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .twin-score {
+    text-align: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.5rem;
+  }
+  .twin-score-val { font-family: var(--fontd); font-size: 2.5rem; font-weight: 700; color: var(--accent); }
+  .twin-score-lbl { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+  /* ─── NOTIFICATION BELL ─── */
+  .notif-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent4); position: absolute;
+    top: 3px; right: 3px; pointer-events: none;
+  }
+
+  /* ─── CHAT PANEL ─── */
+  .chat-wrap { display: flex; flex-direction: column; height: 520px; }
+  .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.5rem 0; }
+  .msg { max-width: 82%; }
+  .msg-user { align-self: flex-end; }
+  .msg-ai { align-self: flex-start; }
+  .msg-bubble {
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 0.85rem; line-height: 1.5;
+  }
+  .msg-user .msg-bubble { background: linear-gradient(135deg, rgba(79,158,255,0.25), rgba(123,94,167,0.25)); color: var(--text); border: 1px solid rgba(79,158,255,0.3); }
+  .msg-ai .msg-bubble { background: var(--card2); color: var(--text2); border: 1px solid var(--border); }
+  .msg-name { font-size: 0.7rem; color: var(--text3); margin-bottom: 3px; }
+  .msg-user .msg-name { text-align: right; }
+  .chat-input-row { display: flex; gap: 10px; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .chat-input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text);
+    font-family: var(--font); font-size: 0.875rem; resize: none; outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+
+  /* ─── ANALYTICS CHARTS ─── */
+  .chart-bar-wrap { display: flex; gap: 6px; align-items: flex-end; height: 120px; }
+  .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .chart-bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    transition: height 0.8s ease;
+  }
+  .chart-bar-lbl { font-size: 0.6rem; color: var(--text3); }
+
+  /* ─── ALERTS ─── */
+  .alert {
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px; font-size: 0.83rem;
+  }
+  .alert-info { background: rgba(79,158,255,0.08); border: 1px solid rgba(79,158,255,0.2); color: #7bbeff; }
+  .alert-success { background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2); color: #4de8c8; }
+  .alert-warn { background: rgba(255,209,102,0.08); border: 1px solid rgba(255,209,102,0.2); color: #ffe38a; }
+
+  /* ─── TOGGLE SWITCH ─── */
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .toggle input { display: none; }
+  .toggle-track {
+    width: 40px; height: 22px; border-radius: 11px;
+    background: var(--bg3); border: 1px solid var(--border);
+    cursor: pointer; transition: background 0.2s; position: relative;
+  }
+  .toggle input:checked + .toggle-track { background: rgba(79,158,255,0.4); border-color: var(--accent); }
+  .toggle-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--text3); transition: all 0.2s;
+    pointer-events: none;
+  }
+  .toggle input:checked ~ .toggle-thumb { left: 20px; background: var(--accent); }
+  .toggle-label { font-size: 0.85rem; color: var(--text2); }
+
+  /* ─── LOADING SPINNER ─── */
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(79,158,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ─── CANVAS OVERLAY ─── */
+  canvas { display: block; }
+
+  /* ─── HERO ─── */
+  #hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.25; }
+  .hero-section {
+    position: relative; padding: 3rem 2rem;
+    background: linear-gradient(135deg, rgba(15,31,56,0.9) 0%, rgba(10,22,40,0.95) 100%);
+    border-bottom: 1px solid var(--border); overflow: hidden; min-height: 260px;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(79,158,255,0.1); border: 1px solid rgba(79,158,255,0.2);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem;
+    color: var(--accent); font-weight: 500; margin-bottom: 1rem;
+  }
+  .hero-title { font-family: var(--fontd); font-size: 2.2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.75rem; }
+  .hero-title span { background: linear-gradient(90deg, #4f9eff, #00d4aa); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero-subtitle { color: var(--text2); font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; min-width: 60px; }
+    .sidebar-label, .sidebar-item span, .sidebar-badge { display: none; }
+    .sidebar-item { padding: 12px; justify-content: center; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .hero-title { font-size: 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .twin-header { flex-direction: column; }
+  }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-gap { margin-bottom: 1.5rem; }
+
+  /* ─── SCORE RING ─── */
+  .score-ring-wrap { display: flex; flex-direction: column; align-items: center; }
+  .ring-label { font-size: 0.75rem; color: var(--text2); margin-top: 8px; text-align: center; }
+
+  /* misc */
+  .mb1 { margin-bottom: 1rem; }
+  .flex { display: flex; align-items: center; }
+  .gap8 { gap: 8px; }
+  .gap16 { gap: 16px; }
+  .ml-auto { margin-left: auto; }
+  .text-accent { color: var(--accent); }
+  .text-green { color: var(--accent3); }
+  .text-yellow { color: var(--accent5); }
+  .text-red { color: var(--accent4); }
+  .text-muted { color: var(--text2); }
+  .text-small { font-size: 0.8rem; }
+  .fw600 { font-weight: 600; }
+  .full-width { width: 100%; }
+  .mt1 { margin-top: 1rem; }
+  .mt05 { margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">⬡</div>
+    FutureVerse
+  </div>
+  <div class="nav-links">
+    <a onclick="nav('dashboard')" id="nav-dashboard" class="active">Dashboard</a>
+    <a onclick="nav('twin')" id="nav-twin">Digital Twin</a>
+    <a onclick="nav('skills')" id="nav-skills">Skills</a>
+    <a onclick="nav('career')" id="nav-career">Career</a>
+    <a onclick="nav('learning')" id="nav-learning">Learning</a>
+    <a onclick="nav('advisor')" id="nav-advisor">AI Advisor</a>
+    <a onclick="nav('analytics')" id="nav-analytics">Analytics</a>
+  </div>
+  <div class="nav-right">
+    <span class="badge-live">● LIVE</span>
+    <button class="btn-sm" onclick="runAIScan()">AI Scan</button>
+    <div style="position:relative">
+      <button class="btn-sm">🔔</button>
+      <div class="notif-dot"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<div class="app">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Overview</div>
+      <div class="sidebar-item active" onclick="nav('dashboard')"><span class="sidebar-icon">⊞</span><span>Dashboard</span></div>
+      <div class="sidebar-item" onclick="nav('twin')"><span class="sidebar-icon">◎</span><span>Digital Twin</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Intelligence</div>
+      <div class="sidebar-item" onclick="nav('skills')"><span class="sidebar-icon">◈</span><span>Skill Analysis</span><span class="sidebar-badge">3 gaps</span></div>
+      <div class="sidebar-item" onclick="nav('career')"><span class="sidebar-icon">↗</span><span>Career Paths</span></div>
+      <div class="sidebar-item" onclick="nav('learning')"><span class="sidebar-icon">□</span><span>Learning Plan</span></div>
+      <div class="sidebar-item" onclick="nav('advisor')"><span class="sidebar-icon">✦</span><span>AI Advisor</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Reports</div>
+      <div class="sidebar-item" onclick="nav('analytics')"><span class="sidebar-icon">≋</span><span>Analytics</span></div>
+    </div>
+    <div style="margin-top: auto; padding: 1rem 1.25rem; border-top: 1px solid var(--border); margin-top: 2rem;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:32px; height:32px; border-radius:50%; background: linear-gradient(135deg,#4f9eff33,#7b5ea733); display:flex; align-items:center; justify-content:center; font-size:14px; border:1px solid var(--border2);">👤</div>
+        <div>
+          <div style="font-size:0.8rem; font-weight:600; color:var(--text)">Moola Tharuni</div>
+          <div style="font-size:0.7rem; color:var(--text3)">CS • Sem 6</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main">
+
+    <!-- ════════════════════════ DASHBOARD ════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="hero-section">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-content">
+          <div class="hero-eyebrow">⬡ AI-Powered Digital Twin Framework</div>
+          <h1 class="hero-title">Your Academic <span>FutureVerse</span><br>Begins Here</h1>
+          <p class="hero-subtitle">Real-time skill tracking, career prediction, and personalized learning paths — powered by your digital twin.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="nav('twin')">⬡ View My Digital Twin</button>
+            <button class="btn btn-outline" onclick="nav('advisor')">✦ Ask AI Advisor</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 2rem;">
+        <div class="stat-grid">
+          <div class="stat-card blue">
+            <div class="stat-label">Digital Twin Score</div>
+            <div class="stat-value">87.4</div>
+            <div class="stat-change up">↑ 3.2 pts this month</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Skills Mastered</div>
+            <div class="stat-value">23</div>
+            <div class="stat-change up">↑ 4 new this semester</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">Career Match Score</div>
+            <div class="stat-value">91%</div>
+            <div class="stat-change up">↑ Top path: ML Engineer</div>
+          </div>
+          <div class="stat-card yellow">
+            <div class="stat-label">Courses In Progress</div>
+            <div class="stat-value">5</div>
+            <div class="stat-change">68% avg completion</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Skill Gaps Detected</div>
+            <div class="stat-value">8</div>
+            <div class="stat-change down">↓ 3 resolved this week</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Skill Radar Preview -->
+          <div class="card">
+            <div class="card-title"><div class="dot"></div>Competency Overview</div>
+            <div class="radar-wrap">
+              <canvas id="radarChart" width="280" height="280"></canvas>
+            </div>
+          </div>
+          <!-- Learning Timeline -->
+          <div class="card">
+            <div class="card-title"><div class="dot green"></div>Learning Milestones</div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title">Python & Data Structures</div><div class="tl-sub">Completed with distinction</div><div class="tl-date">Jan 2025</div></div>
+              <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title">Machine Learning Fundamentals</div><div class="tl-sub">Coursera — 94% score</div><div class="tl-date">Mar 2025</div></div>
+              <div class="tl-item"><div class="tl-dot active"></div><div class="tl-title">Deep Learning Specialization</div><div class="tl-sub">In progress — Week 4 / 8</div><div class="tl-date">Apr 2025 → Now</div></div>
+              <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-title">MLOps & Deployment</div><div class="tl-sub">Recommended by AI Advisor</div><div class="tl-date">Upcoming</div></div>
+              <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-title">Capstone Project — AI in Healthcare</div><div class="tl-sub">Predicted graduation milestone</div><div class="tl-date">Dec 2025</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt1">
+          <!-- Top Career Matches -->
+          <div class="card">
+            <div class="card-title"><div class="dot purple"></div>Top Career Predictions</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg3); border-radius:8px;">
+                <span style="font-size:1.5rem">🤖</span>
+                <div style="flex:1"><div class="fw600 text-small">ML Engineer</div><div style="font-size:0.72rem; color:var(--text3)">High demand · ₹18-32L avg</div></div>
+                <span class="text-green fw600">91%</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg3); border-radius:8px;">
+                <span style="font-size:1.5rem">📊</span>
+                <div style="flex:1"><div class="fw600 text-small">Data Scientist</div><div style="font-size:0.72rem; color:var(--text3)">High demand · ₹15-28L avg</div></div>
+                <span style="color:var(--accent5); font-weight:600;">84%</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg3); border-radius:8px;">
+                <span style="font-size:1.5rem">🔬</span>
+                <div style="flex:1"><div class="fw600 text-small">AI Research Scientist</div><div style="font-size:0.72rem; color:var(--text3)">Growing · ₹22-45L avg</div></div>
+                <span style="color:var(--accent); font-weight:600;">76%</span>
+              </div>
+            </div>
+          </div>
+          <!-- AI Insight -->
+          <div class="card">
+            <div class="card-title"><div class="dot yellow"></div>AI Insights Today</div>
+            <div class="alert alert-success">✓ Your Python skills jumped to 88% — top 12% of CS students.</div>
+            <div class="alert alert-warn">⚠ Kubernetes skill gap detected. Critical for DevOps roles.</div>
+            <div class="alert alert-info">ℹ 3 new job openings match your skill profile in Bangalore.</div>
+            <div class="ai-response">
+              <div class="ai-header"><div class="ai-avatar">✦</div><span class="ai-name">FutureVerse AI</span></div>
+              <div class="ai-text">Based on your recent activity, I recommend completing the Deep Learning course this week. It closes 2 critical skill gaps for your target role as ML Engineer.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ DIGITAL TWIN ════════════════════════ -->
+    <div class="page" id="page-twin">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>Digital Twin Profile</h1><p class="subtitle">Your AI-generated academic identity — updated in real-time.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-outline" onclick="exportTwin()">↓ Export Profile</button>
+            <button class="btn btn-primary">↺ Sync Twin</button>
+          </div>
+        </div>
+
+        <div class="twin-header">
+          <div class="twin-avatar">🎓</div>
+          <div class="twin-meta">
+            <div class="twin-name">Moola Tharuni — Digital Twin v3.4</div>
+            <div class="twin-sub">B.Tech Computer Science · MRECW HYD · Semester 7</div>
+            <div class="twin-chips">
+              <span class="chip chip-blue">Machine Learning</span>
+              <span class="chip chip-green">Python Expert</span>
+              <span class="chip chip-purple">Research Oriented</span>
+              <span class="chip chip-yellow">Problem Solver</span>
+              <span class="chip chip-blue">Deep Learning</span>
+              <span class="chip chip-green">Data Analysis</span>
+            </div>
+          </div>
+          <div class="twin-score">
+            <div class="twin-score-val">87.4</div>
+            <div class="twin-score-lbl">Twin Score</div>
+            <div style="font-size:0.7rem; color:var(--text3); margin-top:6px;">Top 15% cohort</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><div class="dot"></div>Academic Dimensions</div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Technical Knowledge</span><span class="progress-val">88%</span></div>
+              <div class="progress-track"><div class="progress-fill pf-blue" style="width:88%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Research Aptitude</span><span class="progress-val">74%</span></div>
+              <div class="progress-track"><div class="progress-fill pf-purple" style="width:74%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Problem Solving</span><span class="progress-val">91%</span></div>
+              <div class="progress-track"><div class="progress-fill pf-green" style="width:91%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Communication</span><span class="progress-val">62%</span></div>
+              <div class="progress-track"><div class="progress-fill pf-yellow" style="width:62%"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span class="progress-label">Leadership & Teamwork</span><span class="progress-val">78%</span></div>
+              <div class="progress-track"><div class="progress-fill pf-blue" style="width:78%"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><div class="dot green"></div>Twin Data Sources</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Source</th><th>Data Points</th><th>Last Sync</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>LMS (Moodle)</td><td>1,247</td><td>Today</td><td><span class="chip chip-green" style="padding:2px 8px;font-size:0.7rem">Active</span></td></tr>
+                  <tr><td>GitHub Activity</td><td>832</td><td>2h ago</td><td><span class="chip chip-green" style="padding:2px 8px;font-size:0.7rem">Active</span></td></tr>
+                  <tr><td>Coursera Progress</td><td>430</td><td>Yesterday</td><td><span class="chip chip-green" style="padding:2px 8px;font-size:0.7rem">Active</span></td></tr>
+                  <tr><td>Assessment Results</td><td>316</td><td>3 days ago</td><td><span class="chip chip-green" style="padding:2px 8px;font-size:0.7rem">Active</span></td></tr>
+                  <tr><td>LinkedIn Skills</td><td>88</td><td>1 week ago</td><td><span class="chip chip-yellow" style="padding:2px 8px;font-size:0.7rem">Syncing</span></td></tr>
+                  <tr><td>Internship Portal</td><td>24</td><td>2 weeks ago</td><td><span class="chip chip-yellow" style="padding:2px 8px;font-size:0.7rem">Pending</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt1">
+          <div class="card-title"><div class="dot purple"></div>Behavioral Intelligence Layer</div>
+          <div class="grid-3 mt1">
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Learning Style</div>
+              <div class="fw600">Visual + Hands-on</div>
+              <div class="text-muted text-small mt05">Prefers videos, projects over text</div>
+            </div>
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Peak Study Time</div>
+              <div class="fw600">9 PM – 12 AM</div>
+              <div class="text-muted text-small mt05">Detected from 3 months of data</div>
+            </div>
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Retention Rate</div>
+              <div class="fw600 text-green">83%</div>
+              <div class="text-muted text-small mt05">Above cohort average (71%)</div>
+            </div>
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Dropout Risk</div>
+              <div class="fw600 text-green">Very Low (4%)</div>
+              <div class="text-muted text-small mt05">Consistent engagement pattern</div>
+            </div>
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Collaboration Score</div>
+              <div class="fw600">78 / 100</div>
+              <div class="text-muted text-small mt05">Active in 4 group projects</div>
+            </div>
+            <div style="background:var(--bg3); border-radius:10px; padding:1rem;">
+              <div style="font-size:0.7rem; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Predicted GPA (Final)</div>
+              <div class="fw600 text-accent">9.1 / 10</div>
+              <div class="text-muted text-small mt05">Based on trajectory model</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ SKILLS ════════════════════════ -->
+    <div class="page" id="page-skills">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>Skill Gap Analysis</h1><p class="subtitle">AI-mapped skill inventory vs. industry benchmarks.</p></div>
+          <div class="header-actions">
+            <select class="form-control" style="width:180px" onchange="filterSkills(this.value)">
+              <option value="all">All Domains</option>
+              <option value="ml">Machine Learning</option>
+              <option value="dev">Software Dev</option>
+              <option value="data">Data Science</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-label">Skills Proficient</div><div class="stat-value">23</div><div class="stat-change up">↑ 4 this semester</div></div>
+          <div class="stat-card yellow"><div class="stat-label">Skills In Progress</div><div class="stat-value">9</div></div>
+          <div class="stat-card red"><div class="stat-label">Critical Gaps</div><div class="stat-value">3</div><div class="stat-change down">Blocking career paths</div></div>
+          <div class="stat-card green"><div class="stat-label">Industry Readiness</div><div class="stat-value">72%</div><div class="stat-change up">↑ 8% from last scan</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><div class="dot"></div>Skill Radar — Your Profile</div>
+            <canvas id="skillRadar" width="320" height="320" style="display:block;margin:auto"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><div class="dot red"></div>Critical Skill Gaps to Close</div>
+            <div id="gaps-list">
+              <div class="gap-item">
+                <div class="gap-info">
+                  <div class="gap-name">Kubernetes & Container Orchestration</div>
+                  <div class="gap-detail">Required for 7 job roles in your path</div>
+                </div>
+                <div class="gap-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:3px"><span>You: 15%</span><span>Target: 75%</span></div>
+                  <div class="gap-bar"><div class="gap-fill" style="width:15%;background:var(--accent4)"></div></div>
+                </div>
+                <button class="btn btn-sm" style="white-space:nowrap">+ Add to Plan</button>
+              </div>
+              <div class="gap-item">
+                <div class="gap-info">
+                  <div class="gap-name">MLOps & Model Deployment</div>
+                  <div class="gap-detail">Required for ML Engineer roles</div>
+                </div>
+                <div class="gap-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:3px"><span>You: 28%</span><span>Target: 80%</span></div>
+                  <div class="gap-bar"><div class="gap-fill" style="width:28%;background:var(--accent5)"></div></div>
+                </div>
+                <button class="btn btn-sm" style="white-space:nowrap">+ Add to Plan</button>
+              </div>
+              <div class="gap-item">
+                <div class="gap-info">
+                  <div class="gap-name">System Design at Scale</div>
+                  <div class="gap-detail">Asked in 90% of FAANG interviews</div>
+                </div>
+                <div class="gap-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:3px"><span>You: 35%</span><span>Target: 85%</span></div>
+                  <div class="gap-bar"><div class="gap-fill" style="width:35%;background:var(--accent4)"></div></div>
+                </div>
+                <button class="btn btn-sm" style="white-space:nowrap">+ Add to Plan</button>
+              </div>
+              <div class="gap-item">
+                <div class="gap-info">
+                  <div class="gap-name">Natural Language Processing</div>
+                  <div class="gap-detail">Trending in AI/ML job postings</div>
+                </div>
+                <div class="gap-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:3px"><span>You: 52%</span><span>Target: 80%</span></div>
+                  <div class="gap-bar"><div class="gap-fill" style="width:52%;background:var(--accent5)"></div></div>
+                </div>
+                <button class="btn btn-sm" style="white-space:nowrap">+ Add to Plan</button>
+              </div>
+              <div class="gap-item">
+                <div class="gap-info">
+                  <div class="gap-name">Public Speaking & Presentation</div>
+                  <div class="gap-detail">Soft skill gap in your profile</div>
+                </div>
+                <div class="gap-bar-wrap">
+                  <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-bottom:3px"><span>You: 45%</span><span>Target: 75%</span></div>
+                  <div class="gap-bar"><div class="gap-fill" style="width:45%;background:var(--accent2)"></div></div>
+                </div>
+                <button class="btn btn-sm" style="white-space:nowrap">+ Add to Plan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt1">
+          <div class="card-title"><div class="dot green"></div>Current Skill Proficiency Map</div>
+          <div class="table-wrap">
+            <table id="skill-table">
+              <thead><tr><th>Skill</th><th>Domain</th><th>Level</th><th>Proficiency</th><th>Industry Req.</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="fw600">Python</td><td>Programming</td><td>Advanced</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-green" style="width:88%"></div></div></td><td>75%</td><td><span class="chip chip-green" style="font-size:0.7rem">✓ Met</span></td></tr>
+                <tr><td class="fw600">Machine Learning</td><td>AI/ML</td><td>Intermediate</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-blue" style="width:76%"></div></div></td><td>80%</td><td><span class="chip chip-yellow" style="font-size:0.7rem">~ Near</span></td></tr>
+                <tr><td class="fw600">Deep Learning</td><td>AI/ML</td><td>Beginner</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-purple" style="width:54%"></div></div></td><td>70%</td><td><span class="chip chip-yellow" style="font-size:0.7rem">~ Near</span></td></tr>
+                <tr><td class="fw600">SQL & Databases</td><td>Data</td><td>Advanced</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-green" style="width:85%"></div></div></td><td>70%</td><td><span class="chip chip-green" style="font-size:0.7rem">✓ Met</span></td></tr>
+                <tr><td class="fw600">Docker</td><td>DevOps</td><td>Beginner</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-yellow" style="width:40%"></div></div></td><td>65%</td><td><span class="chip chip-red" style="font-size:0.7rem">✗ Gap</span></td></tr>
+                <tr><td class="fw600">TensorFlow / PyTorch</td><td>AI/ML</td><td>Intermediate</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-blue" style="width:68%"></div></div></td><td>75%</td><td><span class="chip chip-yellow" style="font-size:0.7rem">~ Near</span></td></tr>
+                <tr><td class="fw600">Cloud (AWS/GCP)</td><td>Cloud</td><td>Beginner</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-yellow" style="width:32%"></div></div></td><td>70%</td><td><span class="chip chip-red" style="font-size:0.7rem">✗ Gap</span></td></tr>
+                <tr><td class="fw600">Statistics</td><td>Math</td><td>Advanced</td><td><div class="progress-track" style="width:120px"><div class="progress-fill pf-green" style="width:82%"></div></div></td><td>80%</td><td><span class="chip chip-green" style="font-size:0.7rem">✓ Met</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ CAREER ════════════════════════ -->
+    <div class="page" id="page-career">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>Career Path Prediction</h1><p class="subtitle">AI-ranked career recommendations based on your digital twin data.</p></div>
+          <div class="header-actions">
+            <select class="form-control" style="width:160px">
+              <option>India Market</option>
+              <option>Global Market</option>
+              <option>Remote Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="alert alert-info mb1">ℹ AI has analyzed 1,247 data points from your twin to generate these predictions. Updated 2 hours ago.</div>
+
+        <div class="career-card" onclick="showCareerDetail('ml')">
+          <div class="career-icon" style="background:rgba(0,212,170,0.1)">🤖</div>
+          <div style="flex:1">
+            <div class="fw600">Machine Learning Engineer</div>
+            <div class="text-muted text-small mt05">Design, build, and deploy ML models at scale. High demand across fintech, health tech, and e-commerce.</div>
+            <div class="flex gap8 mt05" style="flex-wrap:wrap">
+              <span class="chip chip-green">Python ✓</span>
+              <span class="chip chip-blue">TensorFlow ↑</span>
+              <span class="chip chip-yellow">MLOps ⚠</span>
+              <span class="chip chip-red">Kubernetes ✗</span>
+            </div>
+          </div>
+          <div>
+            <div class="career-match match-high">91%</div>
+            <div style="font-size:0.7rem; color:var(--text3); text-align:center">match</div>
+            <div style="font-size:0.72rem; color:var(--accent3); margin-top:6px">₹18–32L</div>
+          </div>
+        </div>
+
+        <div class="career-card" onclick="showCareerDetail('ds')">
+          <div class="career-icon" style="background:rgba(79,158,255,0.1)">📊</div>
+          <div style="flex:1">
+            <div class="fw600">Data Scientist</div>
+            <div class="text-muted text-small mt05">Extract insights from large datasets using statistical analysis, ML models, and data visualization.</div>
+            <div class="flex gap8 mt05" style="flex-wrap:wrap">
+              <span class="chip chip-green">Statistics ✓</span>
+              <span class="chip chip-green">Python ✓</span>
+              <span class="chip chip-blue">SQL ✓</span>
+              <span class="chip chip-yellow">NLP ↑</span>
+            </div>
+          </div>
+          <div>
+            <div class="career-match match-high">84%</div>
+            <div style="font-size:0.7rem; color:var(--text3); text-align:center">match</div>
+            <div style="font-size:0.72rem; color:var(--accent5); margin-top:6px">₹15–28L</div>
+          </div>
+        </div>
+
+        <div class="career-card">
+          <div class="career-icon" style="background:rgba(123,94,167,0.1)">🔬</div>
+          <div style="flex:1">
+            <div class="fw600">AI Research Scientist</div>
+            <div class="text-muted text-small mt05">Conduct fundamental and applied AI research. Publish papers, build novel architectures.</div>
+            <div class="flex gap8 mt05" style="flex-wrap:wrap">
+              <span class="chip chip-purple">Research ↑</span>
+              <span class="chip chip-blue">Deep Learning ↑</span>
+              <span class="chip chip-yellow">Math ✓</span>
+            </div>
+          </div>
+          <div>
+            <div class="career-match" style="color:var(--accent)">76%</div>
+            <div style="font-size:0.7rem; color:var(--text3); text-align:center">match</div>
+            <div style="font-size:0.72rem; color:var(--accent); margin-top:6px">₹22–45L</div>
+          </div>
+        </div>
+
+        <div class="career-card">
+          <div class="career-icon" style="background:rgba(255,209,102,0.1)">☁️</div>
+          <div style="flex:1">
+            <div class="fw600">MLOps / AI Platform Engineer</div>
+            <div class="text-muted text-small mt05">Build and maintain infrastructure for ML pipelines, CI/CD for models, monitoring at scale.</div>
+            <div class="flex gap8 mt05" style="flex-wrap:wrap">
+              <span class="chip chip-red">Kubernetes ✗</span>
+              <span class="chip chip-red">Docker ⚠</span>
+              <span class="chip chip-blue">Python ✓</span>
+            </div>
+          </div>
+          <div>
+            <div class="career-match match-mid">64%</div>
+            <div style="font-size:0.7rem; color:var(--text3); text-align:center">match</div>
+            <div style="font-size:0.72rem; color:var(--accent5); margin-top:6px">₹16–28L</div>
+          </div>
+        </div>
+
+        <div class="career-card">
+          <div class="career-icon" style="background:rgba(255,107,107,0.1)">🛡️</div>
+          <div style="flex:1">
+            <div class="fw600">Full Stack AI Developer</div>
+            <div class="text-muted text-small mt05">Build end-to-end AI-powered web applications — from model training to frontend integration.</div>
+            <div class="flex gap8 mt05" style="flex-wrap:wrap">
+              <span class="chip chip-yellow">React ↑</span>
+              <span class="chip chip-green">Python ✓</span>
+              <span class="chip chip-red">System Design ✗</span>
+            </div>
+          </div>
+          <div>
+            <div class="career-match match-low">58%</div>
+            <div style="font-size:0.7rem; color:var(--text3); text-align:center">match</div>
+            <div style="font-size:0.72rem; color:var(--accent4); margin-top:6px">₹12–22L</div>
+          </div>
+        </div>
+
+        <div id="career-detail-box" class="card mt1" style="display:none">
+          <div class="card-title"><div class="dot green"></div>Career Roadmap — ML Engineer (91% Match)</div>
+          <div class="grid-2 mt1">
+            <div>
+              <h3 class="mb1">Skills to Develop</h3>
+              <div class="progress-item"><div class="progress-header"><span class="progress-label">MLOps (Docker, K8s)</span><span class="progress-val">+30%</span></div><div class="progress-track"><div class="progress-fill pf-yellow" style="width:28%"></div></div></div>
+              <div class="progress-item"><div class="progress-header"><span class="progress-label">System Design</span><span class="progress-val">+50%</span></div><div class="progress-track"><div class="progress-fill pf-red" style="width:35%"></div></div></div>
+              <div class="progress-item"><div class="progress-header"><span class="progress-label">NLP & Transformers</span><span class="progress-val">+28%</span></div><div class="progress-track"><div class="progress-fill pf-purple" style="width:52%"></div></div></div>
+            </div>
+            <div>
+              <h3 class="mb1">Predicted Timeline to Readiness</h3>
+              <div class="timeline">
+                <div class="tl-item"><div class="tl-dot done"></div><div class="tl-title">Month 1–2: Deep Learning</div><div class="tl-sub">Complete current course</div></div>
+                <div class="tl-item"><div class="tl-dot active"></div><div class="tl-title">Month 3–4: MLOps Fundamentals</div><div class="tl-sub">Docker → Kubernetes → CI/CD</div></div>
+                <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-title">Month 5–6: Build Portfolio</div><div class="tl-sub">2 end-to-end ML projects</div></div>
+                <div class="tl-item"><div class="tl-dot pending"></div><div class="tl-title">Month 7: Internship/Job Ready</div><div class="tl-sub">Estimated readiness: Dec 2025</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ LEARNING ════════════════════════ -->
+    <div class="page" id="page-learning">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>Personalized Learning Plan</h1><p class="subtitle">AI-curated courses aligned to your skill gaps and career goals.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-primary" onclick="generatePlan()">✦ Regenerate with AI</button>
+          </div>
+        </div>
+
+        <div class="alert alert-success mb1">✓ Plan updated based on recent skill assessment. 3 new courses added for Kubernetes and MLOps gaps.</div>
+
+        <div class="grid-2">
+          <!-- Active Courses -->
+          <div class="card">
+            <div class="card-title"><div class="dot"></div>Active Courses</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="background:var(--bg3); border-radius:10px; padding:12px; display:flex; gap:12px; align-items:center;">
+                <span style="font-size:1.8rem">🧠</span>
+                <div style="flex:1">
+                  <div class="fw600 text-small">Deep Learning Specialization — Coursera</div>
+                  <div class="progress-track mt05"><div class="progress-fill pf-blue" style="width:50%"></div></div>
+                  <div style="font-size:0.7rem; color:var(--text3); margin-top:3px">Week 4 of 8 · 50% complete</div>
+                </div>
+                <span class="chip chip-blue">In Progress</span>
+              </div>
+              <div style="background:var(--bg3); border-radius:10px; padding:12px; display:flex; gap:12px; align-items:center;">
+                <span style="font-size:1.8rem">📐</span>
+                <div style="flex:1">
+                  <div class="fw600 text-small">System Design Interview — Udemy</div>
+                  <div class="progress-track mt05"><div class="progress-fill pf-yellow" style="width:22%"></div></div>
+                  <div style="font-size:0.7rem; color:var(--text3); margin-top:3px">Module 2 of 9 · 22% complete</div>
+                </div>
+                <span class="chip chip-yellow">Started</span>
+              </div>
+              <div style="background:var(--bg3); border-radius:10px; padding:12px; display:flex; gap:12px; align-items:center;">
+                <span style="font-size:1.8rem">☁️</span>
+                <div style="flex:1">
+                  <div class="fw600 text-small">AWS Cloud Practitioner — AWS</div>
+                  <div class="progress-track mt05"><div class="progress-fill pf-green" style="width:75%"></div></div>
+                  <div style="font-size:0.7rem; color:var(--text3); margin-top:3px">Module 6 of 8 · 75% complete</div>
+                </div>
+                <span class="chip chip-green">Almost Done</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommended -->
+          <div class="card">
+            <div class="card-title"><div class="dot yellow"></div>AI Recommended — Start Next</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="background:var(--bg3); border-radius:10px; padding:12px; border:1px solid rgba(255,107,107,0.2);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div><span style="font-size:1.5rem">⚙️</span> <span class="fw600 text-small">Kubernetes for Developers</span></div>
+                  <span class="chip chip-red" style="font-size:0.7rem">Critical Gap</span>
+                </div>
+                <div class="text-muted text-small mt05">Linux Foundation · 6 weeks · Closes biggest gap</div>
+                <button class="btn btn-primary mt05" style="font-size:0.8rem; padding:6px 12px;">Enroll Now</button>
+              </div>
+              <div style="background:var(--bg3); border-radius:10px; padding:12px; border:1px solid rgba(255,209,102,0.2);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                  <div><span style="font-size:1.5rem">🔧</span> <span class="fw600 text-small">MLOps Specialization</span></div>
+                  <span class="chip chip-yellow" style="font-size:0.7rem">High Priority</span>
+                </div>
+                <div class="text-muted text-small mt05">DeepLearning.AI · 4 weeks · Direct career impact</div>
+                <button class="btn btn-outline mt05" style="font-size:0.8rem; padding:6px 12px;">Add to Plan</button>
+              </div>
+              <div style="background:var(--bg3); border-radius:10px; padding:12px;">
+                <div><span style="font-size:1.5rem">💬</span> <span class="fw600 text-small">NLP with Transformers</span></div>
+                <div class="text-muted text-small mt05">HuggingFace + Fast.ai · 5 weeks · Trending skill</div>
+                <button class="btn btn-outline mt05" style="font-size:0.8rem; padding:6px 12px;">Add to Plan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 style="margin: 1.5rem 0 1rem;">Course Catalog — AI Filtered for You</h2>
+        <div class="grid-3">
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(0,212,170,0.08)">🤖</div>
+            <div class="course-body">
+              <div class="course-title">Practical MLOps with Docker & K8s</div>
+              <div class="course-meta">⏱ 6 weeks · ⭐ 4.9 · Free with cert</div>
+              <div class="course-provider">Linux Foundation</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-red" style="font-size:0.7rem">Critical</span>
+              </div>
+            </div>
+          </div>
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(79,158,255,0.08)">🧬</div>
+            <div class="course-body">
+              <div class="course-title">NLP Specialization (Transformers)</div>
+              <div class="course-meta">⏱ 5 weeks · ⭐ 4.8 · ₹2,999</div>
+              <div class="course-provider">DeepLearning.AI</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-yellow" style="font-size:0.7rem">Recommended</span>
+              </div>
+            </div>
+          </div>
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(123,94,167,0.08)">📐</div>
+            <div class="course-body">
+              <div class="course-title">Grokking System Design</div>
+              <div class="course-meta">⏱ 8 weeks · ⭐ 4.7 · ₹3,499</div>
+              <div class="course-provider">Educative.io</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-purple" style="font-size:0.7rem">Interview Prep</span>
+              </div>
+            </div>
+          </div>
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(255,209,102,0.08)">☁️</div>
+            <div class="course-body">
+              <div class="course-title">GCP Professional ML Engineer</div>
+              <div class="course-meta">⏱ 10 weeks · ⭐ 4.6 · ₹5,999</div>
+              <div class="course-provider">Google Cloud</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-blue" style="font-size:0.7rem">Certification</span>
+              </div>
+            </div>
+          </div>
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(255,107,107,0.08)">🎤</div>
+            <div class="course-body">
+              <div class="course-title">Technical Communication & Talks</div>
+              <div class="course-meta">⏱ 3 weeks · ⭐ 4.5 · Free</div>
+              <div class="course-provider">Toastmasters Online</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-purple" style="font-size:0.7rem">Soft Skills</span>
+              </div>
+            </div>
+          </div>
+          <div class="course-card" onclick="enrollCourse(this)">
+            <div class="course-thumb" style="background:rgba(0,212,170,0.08)">📊</div>
+            <div class="course-body">
+              <div class="course-title">Advanced Data Visualization</div>
+              <div class="course-meta">⏱ 4 weeks · ⭐ 4.8 · Free</div>
+              <div class="course-provider">Observable / D3.js</div>
+              <div class="flex gap8 mt05">
+                <span class="chip chip-green" style="font-size:0.7rem">Boosts Profile</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ AI ADVISOR ════════════════════════ -->
+    <div class="page" id="page-advisor">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>AI Academic Advisor</h1><p class="subtitle">Powered by your digital twin — ask anything about your learning journey.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-outline" onclick="clearChat()">Clear Chat</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="display:flex; flex-direction:column;">
+            <div class="card-title"><div class="dot green"></div>Chat with FutureVerse AI</div>
+            <div class="chat-wrap">
+              <div class="chat-messages" id="chat-messages">
+                <div class="msg msg-ai">
+                  <div class="msg-name">FutureVerse AI</div>
+                  <div class="msg-bubble">Hello Tharuni! 👋 I'm your AI academic advisor. I have full access to your digital twin — 1,247 data points about your skills, learning history, and career goals. What would you like to explore today?</div>
+                </div>
+                <div class="msg msg-ai">
+                  <div class="msg-name">FutureVerse AI</div>
+                  <div class="msg-bubble">Based on your profile, I see you're working toward becoming an ML Engineer. Your Python skills are strong (88%) but your MLOps knowledge needs attention. Want me to create a focused learning sprint?</div>
+                </div>
+              </div>
+              <div class="chat-input-row">
+                <textarea class="chat-input" id="chat-input" rows="2" placeholder="Ask about skills, career paths, courses, study plans..." onkeydown="chatKeydown(event)"></textarea>
+                <button class="btn btn-primary" onclick="sendChat()">Send ↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="card">
+              <div class="card-title"><div class="dot purple"></div>Quick Questions</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button class="btn btn-outline full-width" onclick="quickAsk('What are my top 3 skill gaps right now?')" style="justify-content:flex-start">What are my top 3 skill gaps?</button>
+                <button class="btn btn-outline full-width" onclick="quickAsk('How ready am I for ML Engineer interviews?')" style="justify-content:flex-start">Am I interview-ready for ML roles?</button>
+                <button class="btn btn-outline full-width" onclick="quickAsk('Create a 4-week study sprint for me')" style="justify-content:flex-start">Create a 4-week study sprint</button>
+                <button class="btn btn-outline full-width" onclick="quickAsk('Which companies should I target for internships?')" style="justify-content:flex-start">Which companies should I target?</button>
+                <button class="btn btn-outline full-width" onclick="quickAsk('Compare ML Engineer vs Data Scientist for my profile')" style="justify-content:flex-start">ML Engineer vs Data Scientist?</button>
+                <button class="btn btn-outline full-width" onclick="quickAsk('What is my predicted GPA trajectory?')" style="justify-content:flex-start">Predict my final GPA</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><div class="dot yellow"></div>Advisor Capabilities</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="flex gap8"><span class="text-green">✓</span><span class="text-muted text-small">Skill gap analysis from twin data</span></div>
+                <div class="flex gap8"><span class="text-green">✓</span><span class="text-muted text-small">Personalized course recommendations</span></div>
+                <div class="flex gap8"><span class="text-green">✓</span><span class="text-muted text-small">Career match prediction (ML model)</span></div>
+                <div class="flex gap8"><span class="text-green">✓</span><span class="text-muted text-small">Study schedule generation</span></div>
+                <div class="flex gap8"><span class="text-green">✓</span><span class="text-muted text-small">Interview readiness scoring</span></div>
+                <div class="flex gap8"><span class="text-accent">⬡</span><span class="text-muted text-small">Powered by Claude AI + your twin</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ ANALYTICS ════════════════════════ -->
+    <div class="page" id="page-analytics">
+      <div style="padding: 2rem;">
+        <div class="page-header">
+          <div><h1>Analytics & Reports</h1><p class="subtitle">Deep insights into your academic performance and growth trajectory.</p></div>
+          <div class="header-actions">
+            <select class="form-control" style="width:140px">
+              <option>Last 6 months</option>
+              <option>Last year</option>
+              <option>All time</option>
+            </select>
+            <button class="btn btn-outline">↓ Export PDF</button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card blue"><div class="stat-label">Study Hours (This Month)</div><div class="stat-value">124</div><div class="stat-change up">↑ 18% vs last month</div></div>
+          <div class="stat-card green"><div class="stat-label">Courses Completed</div><div class="stat-value">11</div><div class="stat-change up">↑ Academic year total</div></div>
+          <div class="stat-card purple"><div class="stat-label">GitHub Commits</div><div class="stat-value">287</div><div class="stat-change up">↑ Active contributor</div></div>
+          <div class="stat-card yellow"><div class="stat-label">Assessment Avg Score</div><div class="stat-value">86%</div><div class="stat-change up">↑ 4% this semester</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><div class="dot"></div>Skill Growth — Last 6 Months</div>
+            <div class="chart-bar-wrap" id="growth-chart">
+              <!-- populated by JS -->
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><div class="dot green"></div>Weekly Study Hours</div>
+            <div class="chart-bar-wrap" id="hours-chart"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt1">
+          <div class="card">
+            <div class="card-title"><div class="dot purple"></div>Cohort Comparison</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span class="text-muted text-small">Overall Twin Score</span>
+                  <span class="fw600 text-small">87.4 vs cohort avg 68.2</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill pf-blue" style="width:87%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span class="text-muted text-small">Technical Skills</span>
+                  <span class="fw600 text-small">88% vs avg 64%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill pf-green" style="width:88%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span class="text-muted text-small">Course Completion Rate</span>
+                  <span class="fw600 text-small">68% vs avg 51%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill pf-purple" style="width:68%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                  <span class="text-muted text-small">Industry Readiness</span>
+                  <span class="fw600 text-small">72% vs avg 47%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill pf-yellow" style="width:72%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><div class="dot yellow"></div>Top Strengths & Opportunities</div>
+            <div style="margin-bottom:1rem">
+              <h3 class="mb1 text-green">💪 Your Strengths</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <span class="chip chip-green">Python (88%)</span>
+                <span class="chip chip-green">Problem Solving (91%)</span>
+                <span class="chip chip-green">Statistics (82%)</span>
+                <span class="chip chip-green">SQL (85%)</span>
+                <span class="chip chip-blue">Research (74%)</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="mb1 text-yellow">🎯 Growth Opportunities</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <span class="chip chip-red">Kubernetes (15%)</span>
+                <span class="chip chip-yellow">MLOps (28%)</span>
+                <span class="chip chip-yellow">NLP (52%)</span>
+                <span class="chip chip-red">Cloud (32%)</span>
+                <span class="chip chip-purple">Soft Skills (62%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt1">
+          <div class="card-title"><div class="dot red"></div>AI-Generated Performance Report</div>
+          <div style="background:var(--bg3); border-radius:10px; padding:1.5rem; line-height:1.8; color:var(--text2); font-size:0.88rem;">
+            <p><strong style="color:var(--text)">Executive Summary (Generated by FutureVerse AI — June 2025)</strong></p>
+            <p class="mt05">Moola Tharuni demonstrates exceptional academic trajectory in Computer Science with a predicted final GPA of 9.1/10. His digital twin data shows consistent upward skill growth, particularly in AI/ML domains where he ranks in the top 15% of his cohort nationally.</p>
+            <p class="mt05"><strong style="color:var(--text)">Key Achievements:</strong> Python mastery (88%), strong mathematical foundations, and consistent project work on GitHub (287 commits). Research aptitude is above average, suggesting potential for postgraduate studies or R&D roles.</p>
+            <p class="mt05"><strong style="color:var(--accent4)">Critical Action Items:</strong> Three skill gaps remain — Kubernetes/MLOps, System Design, and NLP — each of which is directly blocking progress toward the ML Engineer role (91% match). Closing these gaps is estimated to take 3–4 months with focused effort.</p>
+            <p class="mt05"><strong style="color:var(--accent3)">Outlook:</strong> If current growth trajectory is maintained, Tharuni will achieve industry readiness (≥80% across all core metrics) by November 2025, well ahead of graduation in May 2026.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ─── NAVIGATION ───
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(s => {
+    if (s.getAttribute('onclick') && s.getAttribute('onclick').includes("'"+page+"'")) s.classList.add('active');
+  });
+  if (page === 'skills' || page === 'twin') drawRadar();
+  if (page === 'analytics') drawCharts();
+}
+
+// ─── HERO PARTICLE CANVAS ───
+const hCanvas = document.getElementById('hero-canvas');
+const hCtx = hCanvas.getContext('2d');
+let particles = [];
+
+function resizeHero() {
+  const parent = hCanvas.parentElement;
+  hCanvas.width = parent.offsetWidth;
+  hCanvas.height = parent.offsetHeight;
+  initParticles();
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * hCanvas.width,
+      y: Math.random() * hCanvas.height,
+      r: Math.random() * 2 + 0.5,
+      dx: (Math.random() - 0.5) * 0.4,
+      dy: (Math.random() - 0.5) * 0.4,
+      opacity: Math.random() * 0.7 + 0.2
+    });
+  }
+}
+
+function animateHero() {
+  if (!hCanvas.parentElement.offsetWidth) { requestAnimationFrame(animateHero); return; }
+  hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+  particles.forEach(p => {
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0 || p.x > hCanvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > hCanvas.height) p.dy *= -1;
+    hCtx.beginPath();
+    hCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    hCtx.fillStyle = `rgba(79,158,255,${p.opacity})`;
+    hCtx.fill();
+  });
+  particles.forEach((p, i) => {
+    for (let j = i + 1; j < particles.length; j++) {
+      const d = Math.hypot(p.x - particles[j].x, p.y - particles[j].y);
+      if (d < 80) {
+        hCtx.beginPath();
+        hCtx.moveTo(p.x, p.y);
+        hCtx.lineTo(particles[j].x, particles[j].y);
+        hCtx.strokeStyle = `rgba(79,158,255,${0.15 * (1 - d/80)})`;
+        hCtx.lineWidth = 0.5;
+        hCtx.stroke();
+      }
+    }
+  });
+  requestAnimationFrame(animateHero);
+}
+window.addEventListener('resize', resizeHero);
+setTimeout(() => { resizeHero(); animateHero(); }, 100);
+
+// ─── RADAR CHART ───
+function drawRadar() {
+  const canvases = ['radarChart', 'skillRadar'];
+  canvases.forEach(id => {
+    const canvas = document.getElementById(id);
+    if (!canvas || !canvas.offsetParent) return;
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    const cx = size / 2, cy = size / 2;
+    const R = size / 2 - 32;
+    const labels = ['Python', 'ML', 'Deep Learning', 'Statistics', 'System Design', 'Communication', 'Cloud', 'SQL'];
+    const scores = [0.88, 0.76, 0.54, 0.82, 0.35, 0.62, 0.32, 0.85];
+    const industry = [0.75, 0.80, 0.70, 0.80, 0.85, 0.75, 0.70, 0.70];
+    const n = labels.length;
+
+    ctx.clearRect(0, 0, size, size);
+
+    // Draw grid
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach(scale => {
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+        const x = cx + R * scale * Math.cos(angle);
+        const y = cy + R * scale * Math.sin(angle);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(99,179,237,0.12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Spokes
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+      ctx.strokeStyle = 'rgba(99,179,237,0.1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Industry benchmark
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const x = cx + R * industry[i] * Math.cos(angle);
+      const y = cy + R * industry[i] * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,209,102,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // User scores fill
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const x = cx + R * scores[i] * Math.cos(angle);
+      const y = cy + R * scores[i] * Math.sin(angle);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(79,158,255,0.15)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(79,158,255,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Dots
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const x = cx + R * scores[i] * Math.cos(angle);
+      const y = cy + R * scores[i] * Math.sin(angle);
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#4f9eff';
+      ctx.fill();
+    }
+
+    // Labels
+    ctx.font = '11px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(139,175,201,0.9)';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const x = cx + (R + 20) * Math.cos(angle);
+      const y = cy + (R + 20) * Math.sin(angle) + 4;
+      ctx.fillText(labels[i], x, y);
+    }
+  });
+}
+
+// ─── BAR CHARTS ───
+function drawCharts() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const growthData = [58, 64, 70, 76, 82, 87];
+  const hoursData = [18, 24, 20, 32, 28, 35];
+
+  const growthEl = document.getElementById('growth-chart');
+  if (growthEl) {
+    growthEl.innerHTML = '';
+    const maxVal = Math.max(...growthData);
+    months.forEach((m, i) => {
+      const col = document.createElement('div');
+      col.className = 'chart-bar-col';
+      const pct = (growthData[i] / maxVal * 100).toFixed(0);
+      col.innerHTML = `
+        <div style="font-size:0.75rem;color:var(--accent);font-weight:600">${growthData[i]}</div>
+        <div class="chart-bar" style="height:${pct}px;background:linear-gradient(180deg,#4f9eff,#7b5ea7)"></div>
+        <div class="chart-bar-lbl">${m}</div>`;
+      growthEl.appendChild(col);
+    });
+  }
+
+  const hoursEl = document.getElementById('hours-chart');
+  if (hoursEl) {
+    hoursEl.innerHTML = '';
+    const maxH = Math.max(...hoursData);
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const hData = [14,18,12,22,16,28,14];
+    const mH = Math.max(...hData);
+    days.forEach((d, i) => {
+      const col = document.createElement('div');
+      col.className = 'chart-bar-col';
+      const pct = (hData[i] / mH * 100).toFixed(0);
+      col.innerHTML = `
+        <div style="font-size:0.7rem;color:var(--accent3);font-weight:600">${hData[i]}h</div>
+        <div class="chart-bar" style="height:${pct}px;background:linear-gradient(180deg,#00d4aa,#4f9eff)"></div>
+        <div class="chart-bar-lbl">${d}</div>`;
+      hoursEl.appendChild(col);
+    });
+  }
+}
+
+// ─── CHAT ───
+const aiResponses = {
+  default: [
+    "Based on your digital twin data, I can see you're making strong progress in ML! Your Python score of 88% is excellent. Let me check your specific situation...",
+    "Analyzing your 1,247 data points... Your biggest opportunity right now is closing the MLOps gap. That alone would increase your ML Engineer match from 91% to 96%.",
+    "Great question! Based on your learning patterns — you study best from 9 PM to midnight and prefer hands-on projects — I recommend the Practical MLOps course as your next step.",
+    "Your digital twin trajectory looks very positive. At the current growth rate, you'll hit industry readiness (80%+ across all core skills) by October–November 2025."
+  ],
+  skills: "Your top 3 skill gaps right now are: 1) Kubernetes/Container Orchestration (15% vs 75% required), 2) MLOps & Model Deployment (28% vs 80%), and 3) System Design (35% vs 85%). Closing these will take approximately 3–4 months of focused study.",
+  interview: "Based on your current profile, I'd rate your ML Engineer interview readiness at 71%. Your strengths: Python (88%), statistics (82%), ML theory (76%). Gaps: System design questions (35%), cloud platforms (32%). I recommend 6 more weeks of prep for FAANG-level readiness.",
+  sprint: "Here's your 4-week study sprint:\n\n📅 Week 1: Docker fundamentals + 2 containerization projects\n📅 Week 2: Kubernetes basics + deploy a model\n📅 Week 3: MLOps pipelines (MLflow, DVC)\n📅 Week 4: Mock interviews + portfolio update\n\nEstimated outcome: +35% on MLOps score, +15% on career match.",
+  companies: "Based on your skill profile (ML-heavy, Python expert, research-oriented), top targets:\n\n🏢 Startups: Sarvam AI, Krutrim, Nference (great for building ML skills)\n🏢 Mid-tier: Flipkart AI, Meesho, ShareChat (strong ML teams)\n🏢 FAANG: Google, Microsoft (need 3–4 more months of prep)\n\nStartups will accelerate your ML Engineer skills fastest right now.",
+  compare: "ML Engineer vs Data Scientist for YOUR profile:\n\n🤖 ML Engineer (91% match): Better fit — you love building, your CS fundamentals are strong, and the growth trajectory in your twin data shows systems thinking.\n\n📊 Data Scientist (84% match): Also good, but you'd need to focus more on statistics storytelling and business context — areas where your twin shows less engagement.\n\n✅ Recommendation: Target ML Engineer. It leverages your top strengths.",
+  gpa: "GPA Prediction Model (based on current trajectory):\n\nSemester 6 (current): 9.0–9.2 predicted\nSemester 7: 9.1–9.3 (assuming current effort)\nFinal CGPA: 9.0–9.2 / 10\n\nThis puts you in the top 10% of your batch. Key risk: if you reduce study hours, CGPA drops ~0.2 points. Keep current momentum! 🎯"
+};
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg(msg, 'user');
+  input.value = '';
+
+  const typing = addTyping();
+  setTimeout(() => {
+    typing.remove();
+    let resp = aiResponses.default[Math.floor(Math.random() * aiResponses.default.length)];
+    if (msg.toLowerCase().includes('gap') || msg.toLowerCase().includes('skill')) resp = aiResponses.skills;
+    else if (msg.toLowerCase().includes('interview') || msg.toLowerCase().includes('ready')) resp = aiResponses.interview;
+    else if (msg.toLowerCase().includes('sprint') || msg.toLowerCase().includes('plan')) resp = aiResponses.sprint;
+    else if (msg.toLowerCase().includes('compan') || msg.toLowerCase().includes('intern')) resp = aiResponses.companies;
+    else if (msg.toLowerCase().includes('engineer') && msg.toLowerCase().includes('scientist')) resp = aiResponses.compare;
+    else if (msg.toLowerCase().includes('gpa') || msg.toLowerCase().includes('predict')) resp = aiResponses.gpa;
+    addMsg(resp, 'ai');
+  }, 1200 + Math.random() * 800);
+}
+
+function addMsg(text, type) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg msg-${type}`;
+  div.innerHTML = `<div class="msg-name">${type === 'ai' ? 'FutureVerse AI' : 'You'}</div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-ai';
+  div.innerHTML = `<div class="msg-name">FutureVerse AI</div><div class="msg-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function quickAsk(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+function clearChat() {
+  const c = document.getElementById('chat-messages');
+  c.innerHTML = '';
+  addMsg('Chat cleared. How can I help you today?', 'ai');
+}
+
+function chatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+// ─── OTHER ACTIONS ───
+function showCareerDetail(type) {
+  const box = document.getElementById('career-detail-box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function enrollCourse(card) {
+  const title = card.querySelector('.course-title').textContent;
+  const chip = card.querySelector('.chip');
+  if (chip) { chip.textContent = '✓ Enrolled'; chip.className = 'chip chip-green'; }
+  card.style.borderColor = 'rgba(0,212,170,0.3)';
+}
+
+function generatePlan() {
+  const btn = document.querySelector('#page-learning .btn-primary');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<div class="spinner"></div> Generating...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    alert('✦ AI has regenerated your learning plan with 2 new recommendations based on recent skill data!');
+  }, 2000);
+}
+
+function runAIScan() {
+  const btn = document.querySelector('.nav-right .btn-sm');
+  const orig = btn.textContent;
+  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:4px"></div>Scanning...';
+  setTimeout(() => { btn.textContent = orig; alert('✓ AI Scan complete! Found 1 new skill gap and 2 new career opportunities. Check your dashboard.'); }, 2500);
+}
+
+function exportTwin() {
+  alert('Exporting digital twin profile as PDF report...\n\n(In a production system, this would generate a detailed PDF with all twin data, skill analysis, and career recommendations.)');
+}
+
+function filterSkills(val) { /* Filter would update table rows */ }
+
+// ─── INIT ───
+window.addEventListener('load', () => {
+  setTimeout(drawRadar, 300);
+});
+</script>
+</body>
+</html>
